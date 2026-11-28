@@ -14,6 +14,15 @@ macOS and Windows setup automation for data engineering tools. Installs CLI tool
 ./install.sh --list               # Show available groups
 ```
 
+Windows (Windows PowerShell 5.1 or PowerShell 7):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1               # Install + config everything
+powershell -ExecutionPolicy Bypass -File .\install.ps1 cloud data    # Specific groups
+powershell -ExecutionPolicy Bypass -File .\install.ps1 apps --install
+powershell -ExecutionPolicy Bypass -File .\install.ps1 --list
+```
+
 ## Groups
 
 `cloud`, `data`, `terminal`, `apps`, `ai`, `vscode`, `config`
@@ -41,6 +50,27 @@ macOS and Windows setup automation for data engineering tools. Installs CLI tool
 4. For each selected group, runs `install_<group>()` and/or `config_<group>()`
 5. Each install function runs `brew bundle` with its group Brewfile + any non-Homebrew installs
 6. The `config` group handles macOS preferences, AeroSpace, Starship, Ghostty, and zsh configs
+
+## How it works (Windows, install.ps1)
+
+1. Parses the same CLI args as `install.sh` (`--install`, `--config`, `--list`, `--help`; single-dash forms also work)
+2. Warns when not elevated (each machine-wide installer then shows a UAC prompt), checks winget, and installs Git, Python 3.13 and Node.js LTS
+3. For each selected group, runs `Install-<Group>` and/or `Set-<Group>Config`
+4. `Install-WingetGroup` installs every entry in `winget/<group>.psd1`, skipping packages `winget list` already reports
+5. Non-winget installs run in the group function: pipx (oci-cli, sqlfluff, pgcli, parquet-tools, playwright), npm (Marp, server-filesystem), uv tools (MCP servers), native installers (Claude Code, Cortex Code), the dbt Cloud CLI GitHub release, Nerd Fonts release zips, and WSL via `wsl --install`
+6. The `config` group sets HKCU registry preferences and restarts Explorer
+
+## Windows pitfalls (learned the hard way)
+
+- Silent installs of Node.js and Cortex Code do not update PATH: the script adds `%ProgramFiles%\nodejs` and `%LOCALAPPDATA%\cortex\bin` itself. Check PATH for any new installer and call `Add-UserPath` if needed
+- Call `Update-SessionPath` after installs so later steps in the same run find new commands
+- winget exit code `-1978335189` means "already up to date" and counts as success
+- On Windows PowerShell 5.1 with `$ErrorActionPreference = 'Stop'`, native stderr redirected with `2>`/`*>` becomes a terminating error: functions that run native commands set `$ErrorActionPreference = 'Continue'` locally
+- `wsl --status` exits 0 even when WSL cannot start; detect problems from its output (`enablevirtualization`, `--install --no-distribution`), and do not install WSL through winget (`Microsoft.WSL` fails with 0x80073D28 until the features are on)
+- `uv tool list` shows normalized names (`awslabs.aws-api-mcp-server` → `awslabs-aws-api-mcp-server`): compare normalized names
+- Nerd Fonts register as `<Name> NF` on Windows (not `<Name> Nerd Font`): use that name in Windows configs. Font names in `apps.psd1` must match a zip in the latest ryanoasis/nerd-fonts release
+- `Confirm-Overwrite` uses `Read-Host`; without an interactive console it reads an empty answer, so files are kept
+- Verify package names before adding them: winget IDs with `winget show --id <id> --exact`, npm with `npm view <pkg>`, PyPI with `https://pypi.org/pypi/<pkg>/json`, VS Code extensions in the marketplace. Many MCP servers are hosted (Slack, Snowflake, Databricks) or Python packages, not npm
 
 ## Conventions
 

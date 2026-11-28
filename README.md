@@ -295,6 +295,27 @@ Everything not listed in the next table installs the same tool from winget (or p
 | macOS `defaults` (config group) | HKCU registry: dark mode, file extensions, taskbar auto-hide, text input, screenshots folder | Mission Control has no equivalent |
 | Hot corners | [stone-windows-enhancements](https://github.com/ston380/stone-windows-enhancements) | Not built into Windows; set up in that separate repo |
 
+### After running install.ps1
+
+- **Open a new terminal.** Several installers only update PATH for new sessions (Node.js, the PostgreSQL tools, dbt, Cortex Code, pipx and uv tools).
+- **Restart Windows** after the `apps` group if WSL was just installed, then run `wsl --status`. Docker Desktop needs WSL to start. Add a distribution with `wsl --install -d Ubuntu`.
+- **Set the terminal font and profile.** In Windows Terminal, go to Settings → Startup → Default profile and pick "PowerShell" (PowerShell 7). The installed fragment already gives that profile the Nerd Font. Restart Windows Terminal and WezTerm after the fonts install.
+- **Sign in** to the cloud CLIs (`az login`, `aws configure`, `snow connection add`, `databricks configure`, `oci setup config`, `dbt cloud login`) and to Claude Desktop, LM Studio, Slack, Teams, OneDrive and Google Drive.
+- **Connect the hosted MCP servers** (Slack, Snowflake, Databricks). The `ai` config step prints how; for Slack: `claude mcp add --transport http slack https://mcp.slack.com/mcp`.
+- **Manual downloads:** `bcp` ([Microsoft Command Line Utilities for SQL Server](https://learn.microsoft.com/sql/tools/bcp-utility#download-the-latest-version-of-the-bcp-utility)) and [Oracle Instant Client](https://www.oracle.com/database/technologies/instant-client/winx64-64-downloads.html) (unzip to e.g. `C:\oracle\instantclient_23`, then add the folder in DBeaver → Driver Manager → Oracle → Libraries).
+
+### Windows troubleshooting
+
+| Symptom | Cause and fix |
+|---------|---------------|
+| A UAC prompt per installer, or the run looks stuck | Machine-wide installers ask for admin rights. Check for a hidden UAC prompt, or run the script from an elevated terminal. |
+| `npm`, `cortex` or `psql` not found right after installing | Their installers skip the PATH update in silent installs, so `install.ps1` adds the folders to your user PATH itself. Open a new terminal. |
+| WSL says virtualization is not enabled | Restart Windows to finish enabling the WSL features. If it persists, turn on CPU virtualization (Intel VT-x / AMD-V, often called SVM) in UEFI/BIOS. |
+| Fonts don't show up as "JetBrainsMono Nerd Font" | On Windows, Nerd Fonts register under short family names such as `JetBrainsMono NF` (also `NFM` for mono and `NFP` for proportional). The repo's terminal configs already use these. Fonts install per user in `%LOCALAPPDATA%\Microsoft\Windows\Fonts`. |
+| Fonts are skipped as "already installed" but missing | The script records each installed font in `%LOCALAPPDATA%\data-dev-tools\fonts\<Name>.installed`. Delete the marker to reinstall that font. |
+| An app shows `failed (winget exit ...)` | Re-run the group: installs are idempotent. Tad's installer, for example, can crash on a first silent install and succeed on retry. winget logs are in `%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir`. |
+| Existing config files were not replaced | The script asks before overwriting. When it runs without an interactive prompt (for example from an AI agent), the answer defaults to "no" and the file is kept. btop4win ships its own `btop.conf` next to `btop4win.exe`, so expect that one to be kept. |
+| GitHub Copilot extensions fail to install | Copilot Chat is built into current VS Code, so the scripts no longer install it. |
 ## Post-Install Setup
 
 After running the script, complete these configuration steps:
@@ -337,6 +358,7 @@ data-dev-tools/
 │   ├── wezterm/wezterm.lua   # WezTerm config (Windows)
 │   ├── windows-terminal/     # Windows Terminal fragment (Windows)
 │   ├── glazewm/config.yaml   # GlazeWM config, disabled (Windows)
+│   ├── claude/               # Claude Code statusline (.sh for macOS, .ps1 for Windows)
 │   ├── starship.toml         # Starship prompt config
 │   ├── fastfetch/
 │   │   ├── config.jsonc      # fastfetch layout and colors
