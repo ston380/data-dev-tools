@@ -290,7 +290,7 @@ Everything not listed in the next table installs the same tool from winget (or p
 | AeroSpace, SketchyBar | GlazeWM, Zebar (commented out, config in `dotfiles/glazewm/`) | Disabled on macOS too |
 | Nerd Font casks | Nerd Fonts release zips, installed per user | Not on winget; Monocraft and SF Mono Ligaturized are skipped |
 | Mac App Store (`mas`) | winget `msstore` source | |
-| VMware Fusion note | WSL | Linux tooling on Windows |
+| VMware Fusion note | WSL, via `wsl --install --no-distribution` (needs admin and a restart) | Linux tooling on Windows; Docker Desktop needs it |
 | tty-clock, cmatrix | — | No maintained Windows ports |
 | macOS `defaults` (config group) | HKCU registry: dark mode, file extensions, taskbar auto-hide, text input, screenshots folder | Mission Control has no equivalent |
 | Hot corners | [stone-windows-enhancements](https://github.com/ston380/stone-windows-enhancements) | Not built into Windows; set up in that separate repo |

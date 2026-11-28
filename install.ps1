@@ -486,6 +486,48 @@ function Install-Apps {
 
     Write-Info " Applications ($(@($data.Packages).Count) items)"
     Install-WingetGroup 'apps'
+
+    Install-WSL
+}
+
+# WSL (Linux tooling; replaces the VMware Fusion note). Not installed through winget:
+# the Microsoft.WSL package fails to register until the Windows features it needs are on,
+# and only `wsl --install` turns those on.
+function Install-WSL {
+    $ErrorActionPreference = 'Continue'   # native stderr must not be fatal on Windows PowerShell 5.1
+    Write-Info ' Checking WSL'
+    $appx = Get-AppxPackage -Name 'MicrosoftCorporationII.WindowsSubsystemForLinux' -ErrorAction SilentlyContinue
+    # InstallState 1 = enabled
+    $features = @(Get-CimInstance Win32_OptionalFeature -Filter "Name='VirtualMachinePlatform' OR Name='Microsoft-Windows-Subsystem-Linux'" -ErrorAction SilentlyContinue)
+    $featuresOn = ($features.Count -eq 2) -and -not ($features | Where-Object { $_.InstallState -ne 1 })
+
+    if (-not ($appx -and $featuresOn)) {
+        if (-not $isAdmin) {
+            Write-Warn 'WSL is not installed. From an elevated terminal, run: wsl --install --no-distribution'
+            Write-Host '    Then restart Windows. Docker Desktop needs WSL to start.'
+            return
+        }
+        Write-Info '  Installing WSL (no Linux distribution)...'
+        wsl.exe --install --no-distribution
+        if ($LASTEXITCODE -ne 0) { Write-Warn "wsl --install failed (exit $LASTEXITCODE) - see https://aka.ms/wslinstall"; return }
+        Write-Warn 'WSL installed - restart Windows before using WSL or Docker Desktop'
+        return
+    }
+
+    # Installed, but WSL2 may still be unable to start (restart pending, or virtualization off in
+    # firmware). `wsl --status` always exits 0, so look for the command and link it prints in that
+    # case: they are the same in every Windows language.
+    $env:WSL_UTF8 = '1'
+    $status = (wsl.exe --status 2>&1 | Out-String)
+    Remove-Item Env:WSL_UTF8 -ErrorAction SilentlyContinue
+    if ($status -match 'enablevirtualization|--install --no-distribution') {
+        Write-Warn 'WSL is installed but cannot start yet.'
+        Write-Host '    Restart Windows first. If WSL still cannot start, turn on CPU virtualization'
+        Write-Host '    (Intel VT-x / AMD-V, often called SVM) in your UEFI/BIOS settings.'
+        return
+    }
+    Write-Ok 'Already installed'
+    Write-Host '    Add a Linux distribution with: wsl --install -d Ubuntu'
 }
 
 function Set-AppsConfig {

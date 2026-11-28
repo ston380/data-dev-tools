@@ -43,7 +43,8 @@
         @{ Id = 'Obsidian.Obsidian';               Name = 'Obsidian' }
         @{ Id = 'Telegram.TelegramDesktop';        Name = 'Telegram' }
         @{ Id = 'Gyan.FFmpeg';                     Name = 'FFmpeg' }
-        @{ Id = 'Microsoft.WSL';                   Name = 'WSL (Linux tooling; replaces the VMware Fusion note)' }
+        # WSL is installed by Install-WSL in install.ps1 (wsl --install), not winget:
+        # the Microsoft.WSL package fails to register until the required Windows features are on
         @{ Id = '9NKSQGP7F2NH';                    Name = 'WhatsApp'; Source = 'msstore' }
     )
 }
