@@ -3,7 +3,7 @@
   "profiles": [
     {
       "updates": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
-      "font": { "face": "JetBrainsMono Nerd Font", "size": 13 },
+      "font": { "face": "JetBrainsMono NF", "size": 13 },
       "intenseTextStyle": "all"
     }
   ]

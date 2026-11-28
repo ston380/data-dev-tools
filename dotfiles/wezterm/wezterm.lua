@@ -4,8 +4,9 @@ local wezterm = require 'wezterm'
 local act = wezterm.action
 local config = wezterm.config_builder()
 
--- Matches dotfiles/ghostty/config
-config.font = wezterm.font 'JetBrainsMono Nerd Font'
+-- Matches dotfiles/ghostty/config. On Windows, Nerd Fonts register the short
+-- family name "JetBrainsMono NF", so list both names.
+config.font = wezterm.font_with_fallback { 'JetBrainsMono Nerd Font', 'JetBrainsMono NF' }
 config.font_size = 13
 config.bold_brightens_ansi_colors = 'BrightAndBold'
 
