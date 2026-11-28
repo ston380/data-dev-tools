@@ -89,6 +89,7 @@ Installed automatically if missing:
 |------|---------|-------------|
 | nvm | `nvm` | Node.js version manager — install and switch between Node versions |
 | pipx | `pipx` | Install Python CLI tools in isolated environments |
+| uv | `uv` | Python package and tool manager — runs the Python-based MCP servers |
 | yarn | `yarn` | Fast, reliable JavaScript package manager |
 | mas | `mas` | Install Mac App Store apps from the command line |
 
@@ -135,10 +136,8 @@ Installed automatically if missing:
 
 | Extension | Description |
 |-----------|-------------|
-| Snowflake Cortex Code | Snowflake AI coding assistant |
+| Snowflake | Snowflake extension, includes Cortex Code (CoCo) chat |
 | Cline (claude-dev) | Autonomous AI coding agent in VS Code |
-| GitHub Copilot | AI code completion and suggestions |
-| GitHub Copilot Chat | Conversational AI assistant in VS Code |
 | Continue | Open-source AI assistant — works with local LLMs from LM Studio |
 
 **Python / Data Science:**
@@ -229,23 +228,23 @@ Installed automatically if missing:
 
 | Tool | Command | Description |
 |------|---------|-------------|
-| Cortex Code CLI | `cortex` | Snowflake Cortex AI coding assistant for the terminal |
+| Cortex Code CLI | `cortex` | Snowflake Cortex AI coding assistant for the terminal (native installer) |
 | Claude Code | `claude` | Anthropic's AI coding assistant for the terminal |
 
 ### MCP Servers
 
-[Model Context Protocol](https://modelcontextprotocol.io/) servers installed globally via npm. These enable AI tools like Claude to interact with external services.
+[Model Context Protocol](https://modelcontextprotocol.io/) servers that let AI tools like Claude work with external services. Local servers are installed by the `ai` group. Hosted servers need no install: the `ai` config step prints how to connect them.
 
-| Server | Description |
-|--------|-------------|
-| server-github | Read and manage GitHub repositories, issues, and pull requests |
-| server-slack | Read and send Slack messages and search channels |
-| server-filesystem | Securely access and manage local files |
-| mcp-server-duckdb | Query DuckDB databases directly from AI tools |
-| server-snowflake | Query and manage Snowflake data from AI tools |
-| mcp-server-databricks | Interact with Databricks workspaces from AI tools |
-| mcp-server-aws | Access and manage AWS resources from AI tools |
-| mcp-server-dbt | Run and manage dbt projects from AI tools |
+| Server | Installed via | Description |
+|--------|---------------|-------------|
+| github-mcp-server | Homebrew / winget | GitHub's official server: repositories, issues, and pull requests |
+| server-filesystem | npm | Securely access and manage local files |
+| mcp-server-motherduck | `uv tool` | Query DuckDB (local files or in-memory) and MotherDuck |
+| dbt-mcp | `uv tool` | dbt Labs' official server for dbt Core, Fusion, and the dbt platform |
+| awslabs.aws-api-mcp-server | `uv tool` | AWS Labs' server for managing AWS resources |
+| Slack | Hosted (`https://mcp.slack.com/mcp`) | Slack's official server, signed in with OAuth |
+| Snowflake | Hosted (in your account) | [Snowflake-managed MCP server](https://docs.snowflake.com/user-guide/snowflake-cortex/cortex-agents-mcp) |
+| Databricks | Hosted (in your workspace) | [Databricks managed MCP servers](https://docs.databricks.com/aws/generative-ai/mcp/managed-mcp) |
 
 ## Windows
 

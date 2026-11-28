@@ -7,6 +7,7 @@ brew "atuin"                        # Shell history search
 brew "zoxide"                       # Smarter cd
 brew "btop"                         # System resource monitor
 brew "pipx"                         # Install Python CLI tools in isolation
+brew "uv"                           # Python package/tool manager (runs uv-based MCP servers)
 brew "yarn"                         # JavaScript package manager
 brew "nvm"                          # Node.js version manager
 brew "llmfit"                       # Find models for your hardware

@@ -127,6 +127,24 @@ function Install-NpmGlobal([string[]]$Packages, [string]$What) {
     }
 }
 
+function Install-UvTool([string[]]$Tools) {
+    $ErrorActionPreference = 'Continue'   # native stderr must not be fatal on Windows PowerShell 5.1
+    if (-not (Test-Command 'uv')) {
+        Write-Fail 'uv not found - install the terminal group first, then re-run to install MCP servers'
+        return
+    }
+    # uv lists tools under their normalized names (awslabs.aws-api-mcp-server -> awslabs-aws-api-mcp-server)
+    $installed = (uv tool list 2>$null) | ForEach-Object { ($_ -split ' ')[0] }
+    foreach ($tool in $Tools) {
+        $normalized = ($tool.ToLower() -replace '[._]+', '-')
+        if ($installed -contains $normalized) { Write-Ok "$tool already installed"; continue }
+        Write-Info "  Installing $tool..."
+        uv tool install $tool
+        if ($LASTEXITCODE -ne 0) { Write-Warn "Failed to install $tool" }
+    }
+    Update-SessionPath
+}
+
 function Install-VSCodeExtensions([string[]]$Extensions) {
     $ErrorActionPreference = 'Continue'   # native stderr must not be fatal on Windows PowerShell 5.1
     if (-not (Test-Command 'code')) {
@@ -227,6 +245,10 @@ foreach ($pkg in @(
     if ($result -like 'failed*') { Write-Warn $result } else { Write-Ok $result }
 }
 Update-SessionPath
+
+# The Node.js MSI does not always add itself to PATH when installed silently
+$nodeDir = Join-Path $env:ProgramFiles 'nodejs'
+if (-not (Test-Command 'npm') -and (Test-Path (Join-Path $nodeDir 'npm.cmd'))) { Add-UserPath $nodeDir }
 
 # ============================================================
 # Install / config functions
@@ -478,10 +500,20 @@ function Install-AI {
     Write-Info '󰧑 Installing AI tools'
     Install-WingetGroup 'ai'
 
-    # Cortex Code CLI (npm)
+    # Cortex Code CLI (Snowflake's native installer; installs to %LOCALAPPDATA%\cortex)
     Write-Info '󰧑 Checking Cortex Code CLI'
-    if (Test-Command 'cortex') { Write-Ok 'Already installed' }
-    else { Install-NpmGlobal @('@snowflake-labs/cortex-cli') 'Cortex Code CLI' }
+    if (Test-Command 'cortex') {
+        Write-Ok 'Already installed'
+    } else {
+        Write-Info '  Installing Cortex Code CLI via native installer...'
+        powershell -NoProfile -ExecutionPolicy Bypass -Command 'irm https://ai.snowflake.com/static/cc-scripts/install.ps1 | iex'
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warn 'Cortex Code CLI install failed - run manually: irm https://ai.snowflake.com/static/cc-scripts/install.ps1 | iex'
+        }
+        # The installer skips the PATH update when run non-interactively
+        $cortexBin = Join-Path $env:LOCALAPPDATA 'cortex\bin'
+        if (Test-Path $cortexBin) { Add-UserPath $cortexBin }
+    }
 
     # Claude Code (native installer)
     Write-Info '󰧑 Checking Claude Code'
@@ -496,31 +528,36 @@ function Install-AI {
         Update-SessionPath
     }
 
-    # MCP servers (npm)
-    Write-Info '󰧑 Checking MCP servers'
-    Install-NpmGlobal @(
-        '@modelcontextprotocol/server-github'
-        '@modelcontextprotocol/server-slack'
-        '@modelcontextprotocol/server-filesystem'
-        '@anthropic-ai/mcp-server-duckdb'
-        '@modelcontextprotocol/server-snowflake'
-        '@databricks/mcp-server-databricks'
-        '@anthropic-ai/mcp-server-aws'
-        '@dbt-labs/mcp-server-dbt'
-    ) 'MCP servers'
+    # MCP servers (npm). The GitHub MCP server is a winget package in winget/ai.psd1.
+    Write-Info '󰧑 Checking MCP servers (npm)'
+    Install-NpmGlobal @('@modelcontextprotocol/server-filesystem') 'MCP servers'
 
-    # AI-related VS Code extensions
+    # MCP servers (Python, installed as uv tools)
+    Write-Info '󰧑 Checking MCP servers (uv)'
+    Install-UvTool @(
+        'mcp-server-motherduck'        # DuckDB / MotherDuck
+        'dbt-mcp'                      # dbt
+        'awslabs.aws-api-mcp-server'   # AWS
+    )
+
+    # AI-related VS Code extensions (Copilot Chat is built into VS Code)
     Write-Info '󰧑 Installing AI VS Code extensions'
     Install-VSCodeExtensions @(
-        'snowflake.cortex-code'
+        'snowflake.snowflake-vsc'      # Snowflake extension, includes Cortex Code (CoCo) chat
         'saoudrizwan.claude-dev'
-        'github.copilot'
-        'github.copilot-chat'
         'continue.continue'
     )
 }
 
 function Set-AIConfig {
+    # Hosted MCP servers (no local install)
+    Write-Info '󰧑 Hosted MCP servers - connect them in your AI client'
+    Write-Host '    - Slack:      claude mcp add --transport http slack https://mcp.slack.com/mcp'
+    Write-Host '    - Snowflake:  Snowflake-managed MCP server, created in your account:'
+    Write-Host '                  https://docs.snowflake.com/user-guide/snowflake-cortex/cortex-agents-mcp'
+    Write-Host '    - Databricks: managed MCP servers in your workspace (Agents > MCP Servers):'
+    Write-Host '                  https://docs.databricks.com/aws/generative-ai/mcp/managed-mcp'
+
     # Claude Code statusline (PowerShell version of statusline-command.sh)
     Write-Info '󰧑 Installing Claude Code statusline config'
     $claudeDir = Join-Path $HOME '.claude'

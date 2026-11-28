@@ -11,6 +11,7 @@
         @{ Id = 'Atuinsh.Atuin';              Name = 'Atuin' }
         @{ Id = 'ajeetdsouza.zoxide';         Name = 'zoxide' }
         @{ Id = 'aristocratos.btop4win';      Name = 'btop4win (btop)' }
+        @{ Id = 'astral-sh.uv';               Name = 'uv (runs uv-based MCP servers)' }
         @{ Id = 'Yarn.Yarn';                  Name = 'Yarn' }
         @{ Id = 'CoreyButler.NVMforWindows';  Name = 'nvm-windows (nvm)' }
         @{ Id = 'AlexsJones.llmfit';          Name = 'llmfit' }

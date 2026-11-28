@@ -582,17 +582,14 @@ install_ai() {
     info "󰧑 Installing AI tools"
     brew bundle --file="$SCRIPT_DIR/brewfiles/Brewfile.ai"
 
-    # Cortex Code CLI (npm)
+    # Cortex Code CLI (Snowflake's native installer)
     info "󰧑 Checking Cortex Code CLI"
     if command_exists cortex; then
         ok "Already installed"
     else
-        info " Installing Cortex Code CLI via npm..."
-        if command_exists npm; then
-            npm install -g @snowflake-labs/cortex-cli || warn "Failed to install Cortex Code CLI"
-        else
-            fail "npm not found - install Node.js first, then run: npm install -g @snowflake-labs/cortex-cli"
-        fi
+        info " Installing Cortex Code CLI via native installer..."
+        curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh || \
+            warn "Cortex Code CLI install failed - run manually: curl -LsS https://ai.snowflake.com/static/cc-scripts/install.sh | sh"
     fi
 
     # Claude Code (native installer via curl)
@@ -605,21 +602,14 @@ install_ai() {
             warn "Claude Code install failed - run manually: curl -fsSL https://claude.ai/install.sh | bash"
     fi
 
-    # MCP Servers (npm)
-    MCP_SERVERS=(
-        "@modelcontextprotocol/server-github"
-        "@modelcontextprotocol/server-slack"
+    # MCP servers (npm). The GitHub MCP server is a Homebrew formula in Brewfile.ai.
+    MCP_NPM_SERVERS=(
         "@modelcontextprotocol/server-filesystem"
-        "@anthropic-ai/mcp-server-duckdb"
-        "@modelcontextprotocol/server-snowflake"
-        "@databricks/mcp-server-databricks"
-        "@anthropic-ai/mcp-server-aws"
-        "@dbt-labs/mcp-server-dbt"
     )
 
-    info "󰧑 Checking MCP servers"
+    info "󰧑 Checking MCP servers (npm)"
     if command_exists npm; then
-        for server in "${MCP_SERVERS[@]}"; do
+        for server in "${MCP_NPM_SERVERS[@]}"; do
             if npm list -g "$server" &>/dev/null; then
                 ok "$server already installed"
             else
@@ -631,12 +621,34 @@ install_ai() {
         fail "npm not found - install Node.js first, then re-run to install MCP servers"
     fi
 
-    # AI-related VS Code extensions
+    # MCP servers (Python, installed as uv tools)
+    MCP_UV_SERVERS=(
+        "mcp-server-motherduck"        # DuckDB / MotherDuck
+        "dbt-mcp"                      # dbt
+        "awslabs.aws-api-mcp-server"   # AWS
+    )
+
+    info "󰧑 Checking MCP servers (uv)"
+    if command_exists uv; then
+        installed_uv_tools=$(uv tool list 2>/dev/null)
+        for server in "${MCP_UV_SERVERS[@]}"; do
+            # uv lists tools under their normalized names (dots/underscores -> dashes)
+            normalized=$(echo "$server" | tr '[:upper:]' '[:lower:]' | sed 's/[._]\{1,\}/-/g')
+            if echo "$installed_uv_tools" | grep -q "^$normalized "; then
+                ok "$server already installed"
+            else
+                info " Installing $server..."
+                uv tool install "$server" || warn "Failed to install $server"
+            fi
+        done
+    else
+        fail "uv not found - install the terminal group first, then re-run to install MCP servers"
+    fi
+
+    # AI-related VS Code extensions (Copilot Chat is built into VS Code)
     AI_VSCODE_EXTENSIONS=(
-        "snowflake.cortex-code"
+        "snowflake.snowflake-vsc"      # Snowflake extension, includes Cortex Code (CoCo) chat
         "saoudrizwan.claude-dev"
-        "github.copilot"
-        "github.copilot-chat"
         "continue.continue"
     )
 
@@ -658,6 +670,14 @@ install_ai() {
 }
 
 config_ai() {
+    # Hosted MCP servers (no local install)
+    info "󰧑 Hosted MCP servers - connect them in your AI client"
+    echo "    - Slack:      claude mcp add --transport http slack https://mcp.slack.com/mcp"
+    echo "    - Snowflake:  Snowflake-managed MCP server, created in your account:"
+    echo "                  https://docs.snowflake.com/user-guide/snowflake-cortex/cortex-agents-mcp"
+    echo "    - Databricks: managed MCP servers in your workspace (Agents > MCP Servers):"
+    echo "                  https://docs.databricks.com/aws/generative-ai/mcp/managed-mcp"
+
     # Claude Code statusline
     info "󰧑 Installing Claude Code statusline config"
     mkdir -p "$HOME/.claude"

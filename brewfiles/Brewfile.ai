@@ -1,3 +1,4 @@
 # AI Tools
 cask "lm-studio"                    # LM Studio
 cask "claude"                       # Claude Desktop
+brew "github-mcp-server"           # GitHub MCP server (official, replaces npm server-github)
