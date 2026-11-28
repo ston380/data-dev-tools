@@ -1,0 +1,121 @@
+# GlazeWM config (Windows twin of aerospace.toml). Currently disabled:
+# glzr-io.glazewm / glzr-io.zebar are commented out in winget/apps.psd1 and the
+# copy step is commented out in Set-AppsConfig in install.ps1.
+# Install to ~/.glzr/glazewm/config.yaml. Docs: https://github.com/glzr-io/glazewm
+#
+# AeroSpace's alt-cmd maps to alt+ctrl here (Win-key combos clash with Windows shortcuts).
+
+general:
+  startup_commands: ['shell-exec zebar']   # after-startup-command = sketchybar
+  shutdown_commands: ['shell-exec taskkill /IM zebar.exe /F']
+  focus_follows_cursor: false
+  cursor_jump:                              # on-focused-monitor-changed = move-mouse monitor-lazy-center
+    enabled: true
+    trigger: 'monitor_focus'
+
+gaps:
+  inner_gap: '7px'
+  outer_gap:
+    top: '10px'
+    right: '10px'
+    bottom: '10px'
+    left: '10px'
+
+workspaces:                                 # persistent-workspaces = 1..5
+  - name: '1'
+    keep_alive: true
+  - name: '2'
+    keep_alive: true
+  - name: '3'
+    keep_alive: true
+  - name: '4'
+    keep_alive: true
+  - name: '5'
+    keep_alive: true
+
+binding_modes:
+  - name: 'resize'
+    keybindings:
+      - commands: ['resize --width -50px']
+        bindings: ['h']
+      - commands: ['resize --height +50px']
+        bindings: ['j']
+      - commands: ['resize --height -50px']
+        bindings: ['k']
+      - commands: ['resize --width +50px']
+        bindings: ['l']
+      - commands: ['wm-disable-binding-mode --name resize']
+        bindings: ['escape', 'enter']
+
+keybindings:
+  # Focus
+  - commands: ['focus --direction left']
+    bindings: ['alt+ctrl+h']
+  - commands: ['focus --direction down']
+    bindings: ['alt+ctrl+j']
+  - commands: ['focus --direction up']
+    bindings: ['alt+ctrl+k']
+  - commands: ['focus --direction right']
+    bindings: ['alt+ctrl+l']
+
+  # Move
+  - commands: ['move --direction left']
+    bindings: ['alt+ctrl+shift+h']
+  - commands: ['move --direction down']
+    bindings: ['alt+ctrl+shift+j']
+  - commands: ['move --direction up']
+    bindings: ['alt+ctrl+shift+k']
+  - commands: ['move --direction right']
+    bindings: ['alt+ctrl+shift+l']
+
+  # Resize
+  - commands: ['resize --width -50px']
+    bindings: ['alt+ctrl+oem_minus']
+  - commands: ['resize --width +50px']
+    bindings: ['alt+ctrl+oem_plus']
+  - commands: ['wm-enable-binding-mode --name resize']
+    bindings: ['alt+ctrl+r']
+
+  # Layout
+  - commands: ['toggle-fullscreen']
+    bindings: ['alt+ctrl+f']
+  - commands: ['toggle-floating --centered']
+    bindings: ['alt+ctrl+t']
+  - commands: ['toggle-tiling-direction']
+    bindings: ['alt+ctrl+e']
+  - commands: ['set-tiling-direction horizontal']
+    bindings: ['alt+ctrl+v']
+  - commands: ['set-tiling-direction vertical']
+    bindings: ['alt+ctrl+b']
+
+  # Workspaces
+  - commands: ['focus --workspace 1']
+    bindings: ['alt+ctrl+1']
+  - commands: ['focus --workspace 2']
+    bindings: ['alt+ctrl+2']
+  - commands: ['focus --workspace 3']
+    bindings: ['alt+ctrl+3']
+  - commands: ['focus --workspace 4']
+    bindings: ['alt+ctrl+4']
+  - commands: ['focus --workspace 5']
+    bindings: ['alt+ctrl+5']
+  - commands: ['focus --recent-workspace']
+    bindings: ['alt+ctrl+tab']
+  - commands: ['move-workspace --direction right']
+    bindings: ['alt+ctrl+shift+tab']
+
+  # Move window to workspace
+  - commands: ['move --workspace 1', 'focus --workspace 1']
+    bindings: ['alt+ctrl+shift+1']
+  - commands: ['move --workspace 2', 'focus --workspace 2']
+    bindings: ['alt+ctrl+shift+2']
+  - commands: ['move --workspace 3', 'focus --workspace 3']
+    bindings: ['alt+ctrl+shift+3']
+  - commands: ['move --workspace 4', 'focus --workspace 4']
+    bindings: ['alt+ctrl+shift+4']
+  - commands: ['move --workspace 5', 'focus --workspace 5']
+    bindings: ['alt+ctrl+shift+5']
+
+  # Service (reload config, like mode service -> esc)
+  - commands: ['wm-reload-config']
+    bindings: ['alt+ctrl+shift+oem_period']

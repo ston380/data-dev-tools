@@ -1,0 +1,10 @@
+{
+  "$help": "Windows Terminal fragment installed by data-dev-tools install.ps1. Applies the Ghostty font settings to the PowerShell 7 profile without editing settings.json.",
+  "profiles": [
+    {
+      "updates": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+      "font": { "face": "JetBrainsMono Nerd Font", "size": 13 },
+      "intenseTextStyle": "all"
+    }
+  ]
+}

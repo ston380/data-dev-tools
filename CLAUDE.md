@@ -2,7 +2,7 @@
 
 ## Project: data-dev-tools
 
-macOS setup automation for data engineering tools. Installs CLI tools, desktop apps, and cloud platform CLIs via a single script.
+macOS and Windows setup automation for data engineering tools. Installs CLI tools, desktop apps, and cloud platform CLIs via a single script per platform: `install.sh` (macOS, Homebrew) and `install.ps1` (Windows, winget).
 
 ## Setup
 
@@ -28,6 +28,9 @@ macOS setup automation for data engineering tools. Installs CLI tools, desktop a
 - `dotfiles/ghostty/config` - Ghostty/cmux terminal config
 - `dotfiles/fastfetch/` - fastfetch config, ASCII logo and image logo (installed by `config_terminal()`)
 - `dotfiles/.zshrc` - Zsh shell config
+- `install.ps1` - Windows twin of `install.sh` (same groups and flags; `Install-<Group>` / `Set-<Group>Config` functions)
+- `winget/<group>.psd1` - Per-group winget package lists (`Packages`; `apps.psd1` also has `Fonts` = Nerd Fonts release zip names)
+- `dotfiles/powershell/profile.ps1`, `dotfiles/wezterm/`, `dotfiles/windows-terminal/`, `dotfiles/claude/statusline-command.ps1`, `dotfiles/glazewm/` - Windows-only configs
 - `CLAUDE.md` - Project context for Claude Code
 
 ## How it works
@@ -46,3 +49,7 @@ macOS setup automation for data engineering tools. Installs CLI tools, desktop a
 - Each install checks if already installed before attempting
 - Install vs config logic is separated into `install_<group>()` and `config_<group>()` functions
 - Script uses `set -euo pipefail` for safety
+- Windows: winget-installable tools go in `winget/<group>.psd1` (`Source = 'msstore'` for Microsoft Store IDs); other installs go in `Install-<Group>` in `install.ps1`
+- Keep the macOS and Windows group lists in step: when adding a tool to one platform, add it (or its documented replacement in README.md) to the other
+- Windows OS tweaks that copy Mac behavior (hot corners, and more to come) live in the separate repo https://github.com/ston380/stone-windows-enhancements, not here; point to it instead of reimplementing them in `Set-ConfigConfig`
+- `install.ps1` must stay compatible with Windows PowerShell 5.1 (no `&&`, ternary or `??`), and the file is saved as UTF-8 with BOM for the icons

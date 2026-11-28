@@ -1,6 +1,6 @@
 # data-dev-tools
 
-> **Platform: macOS only** (Apple Silicon and Intel)
+> **Platforms: macOS** (Apple Silicon and Intel) via `install.sh` and **Windows 10/11** via `install.ps1` (see [Windows](#windows))
 
 One-command setup for a data engineering Mac. Installs CLI tools, desktop applications, cloud platform CLIs, MCP servers, and configures macOS preferences — everything a data developer needs on a fresh Mac.
 
@@ -247,6 +247,55 @@ Installed automatically if missing:
 | mcp-server-aws | Access and manage AWS resources from AI tools |
 | mcp-server-dbt | Run and manage dbt projects from AI tools |
 
+## Windows
+
+`install.ps1` is the Windows twin of `install.sh`: same groups, same flags, winget instead of Homebrew. It runs in Windows PowerShell 5.1 or PowerShell 7.
+
+```powershell
+git clone https://github.com/ston380/data-dev-tools.git
+cd data-dev-tools
+powershell -ExecutionPolicy Bypass -File .\install.ps1            # everything
+powershell -ExecutionPolicy Bypass -File .\install.ps1 cloud data # selected groups
+powershell -ExecutionPolicy Bypass -File .\install.ps1 apps --install
+powershell -ExecutionPolicy Bypass -File .\install.ps1 --list
+```
+
+Run it from an elevated terminal to avoid a UAC prompt per machine-wide installer. Package IDs live in `winget/<group>.psd1`, the Windows equivalent of `brewfiles/`.
+
+**Prerequisites:** winget (App Installer), then Git, Python 3.13 and Node.js LTS are installed automatically.
+
+**Windows only:** Power BI Desktop (`Microsoft.PowerBI`) in the `apps` group.
+
+**Mac-like behavior:** hot corners (and other Mac-style tweaks) live in a separate repo, [stone-windows-enhancements](https://github.com/ston380/stone-windows-enhancements). Set that up after running `install.ps1`.
+
+### Same tool, different package manager
+
+Everything not listed in the next table installs the same tool from winget (or pipx/npm, as on macOS). Raycast and WhatsApp come from the Microsoft Store via winget's `msstore` source.
+
+### Replacements
+
+| macOS | Windows | Why |
+|-------|---------|-----|
+| Ghostty, kitty, cmux | Windows Terminal + WezTerm | No Windows builds; WezTerm multiplexes like cmux (leader `Ctrl+a`) |
+| zsh + `.zshrc` | PowerShell 7 + `dotfiles/powershell/profile.ps1` | Same starship, zoxide, atuin and eza aliases |
+| btop | btop4win | Official Windows port |
+| nvm | nvm-windows | nvm is POSIX only |
+| libpq (`psql`) | PostgreSQL 17 installer, command line tools only | No standalone client package |
+| mysql-client | MySQL Shell (`mysqlsh`) | Lightweight client with SQL mode |
+| mssql-tools18 | go-sqlcmd (`sqlcmd`); `bcp` is a manual download | |
+| unixODBC, libiodbc | — | Windows has a built-in ODBC driver manager |
+| dbt Cloud CLI (brew tap) | Release binary from GitHub into `%LOCALAPPDATA%\Programs\dbt` | No winget package |
+| qlstephen, quicklook-json | QuickLook | Spacebar preview in Explorer |
+| Karabiner-Elements, Amphetamine | PowerToys (Keyboard Manager, Awake) | |
+| OpenLogi | Logi Options+ | OpenLogi is macOS only |
+| AeroSpace, SketchyBar | GlazeWM, Zebar (commented out, config in `dotfiles/glazewm/`) | Disabled on macOS too |
+| Nerd Font casks | Nerd Fonts release zips, installed per user | Not on winget; Monocraft and SF Mono Ligaturized are skipped |
+| Mac App Store (`mas`) | winget `msstore` source | |
+| VMware Fusion note | WSL | Linux tooling on Windows |
+| tty-clock, cmatrix | — | No maintained Windows ports |
+| macOS `defaults` (config group) | HKCU registry: dark mode, file extensions, taskbar auto-hide, text input, screenshots folder | Mission Control has no equivalent |
+| Hot corners | [stone-windows-enhancements](https://github.com/ston380/stone-windows-enhancements) | Not built into Windows; set up in that separate repo |
+
 ## Post-Install Setup
 
 After running the script, complete these configuration steps:
@@ -273,7 +322,9 @@ eval "$(starship init zsh)" # Shell prompt
 
 ```
 data-dev-tools/
-├── install.sh                # Main install script with group-based modularity
+├── install.sh                # Main install script with group-based modularity (macOS)
+├── install.ps1               # Windows twin of install.sh (winget)
+├── winget/                   # Per-group winget package lists (<group>.psd1)
 ├── Brewfile                  # Aggregate Brewfile (sources all group files)
 ├── brewfiles/
 │   ├── Brewfile.ai           # AI tools (Claude Desktop, LM Studio)
@@ -283,6 +334,10 @@ data-dev-tools/
 │   └── Brewfile.terminal     # Terminal and productivity tools
 ├── dotfiles/
 │   ├── .zshrc                # Zsh shell config
+│   ├── powershell/profile.ps1 # PowerShell 7 profile (Windows)
+│   ├── wezterm/wezterm.lua   # WezTerm config (Windows)
+│   ├── windows-terminal/     # Windows Terminal fragment (Windows)
+│   ├── glazewm/config.yaml   # GlazeWM config, disabled (Windows)
 │   ├── starship.toml         # Starship prompt config
 │   ├── fastfetch/
 │   │   ├── config.jsonc      # fastfetch layout and colors
@@ -306,6 +361,6 @@ data-dev-tools/
 
 ## Requirements
 
-- macOS (Apple Silicon or Intel)
+- macOS (Apple Silicon or Intel), or Windows 10/11 with winget
 - Internet connection
-- Apple ID (for Mac App Store apps)
+- Apple ID (for Mac App Store apps) or a Microsoft account (for Microsoft Store apps)
