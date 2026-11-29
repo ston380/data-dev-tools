@@ -263,13 +263,13 @@ Run it from an elevated terminal to avoid a UAC prompt per machine-wide installe
 
 **Prerequisites:** winget (App Installer), then Git, Python 3.13 and Node.js LTS are installed automatically.
 
-**Windows only:** Power BI Desktop (`Microsoft.PowerBI`) in the `apps` group.
+**Windows only:** Power BI Desktop (Microsoft Store ID `9NTXR16HNW1T`, which updates itself) in the `apps` group.
 
 **Mac-like behavior:** hot corners (and other Mac-style tweaks) live in a separate repo, [stone-windows-enhancements](https://github.com/ston380/stone-windows-enhancements). Set that up after running `install.ps1`.
 
 ### Same tool, different package manager
 
-Everything not listed in the next table installs the same tool from winget (or pipx/npm, as on macOS). Raycast and WhatsApp come from the Microsoft Store via winget's `msstore` source.
+Everything not listed in the next table installs the same tool from winget (or pipx/npm, as on macOS). Raycast, WhatsApp and Power BI Desktop come from the Microsoft Store via winget's `msstore` source.
 
 ### Replacements
 

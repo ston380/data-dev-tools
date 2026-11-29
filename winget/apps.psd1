@@ -31,7 +31,7 @@
         @{ Id = 'Microsoft.Azure.StorageExplorer'; Name = 'Azure Storage Explorer' }
         @{ Id = 'AntonyCourtney.Tad';              Name = 'Tad (Parquet/CSV/SQLite viewer)' }
         @{ Id = 'QL-Win.QuickLook';                Name = 'QuickLook (replaces qlstephen/quicklook-json)' }
-        @{ Id = 'Microsoft.PowerBI';               Name = 'Power BI Desktop' }
+        @{ Id = '9NTXR16HNW1T';                    Name = 'Power BI Desktop'; Source = 'msstore' }
         @{ Id = 'SlackTechnologies.Slack';         Name = 'Slack' }
         @{ Id = 'Microsoft.Teams';                 Name = 'Microsoft Teams' }
         @{ Id = 'Microsoft.OneDrive';              Name = 'Microsoft OneDrive' }
