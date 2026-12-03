@@ -44,6 +44,7 @@ Installed automatically if missing:
 | Tool | Command | Description |
 |------|---------|-------------|
 | Snowflake CLI | `snow` | Manage Snowflake resources, run queries, and deploy applications |
+| SnowSQL | `snowsql` | Snowflake command-line SQL client for queries and data loading/unloading |
 | Databricks CLI | `databricks` | Interact with Databricks workspaces, jobs, clusters, and notebooks |
 | Azure CLI | `az` | Manage Azure cloud resources and services |
 | AWS CLI | `aws` | Manage Amazon Web Services resources and services |

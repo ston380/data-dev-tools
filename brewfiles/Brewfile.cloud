@@ -3,6 +3,7 @@ tap "databricks/tap"
 tap "dbt-labs/dbt-cli"
 
 brew "snowflake-cli"                # Snowflake CLI (snow)
+cask "snowflake-snowsql"            # SnowSQL (snowsql), legacy Snowflake CLI client
 brew "databricks/tap/databricks"    # Databricks CLI
 brew "azure-cli"                    # Azure CLI (az)
 brew "awscli"                       # AWS CLI (aws)

@@ -3,6 +3,7 @@
 @{
     Packages = @(
         @{ Id = 'Snowflake.SnowflakeCLI';   Name = 'Snowflake CLI (snow)' }
+        @{ Id = 'Snowflake.SnowSQL';        Name = 'SnowSQL (snowsql)' }
         @{ Id = 'Databricks.DatabricksCLI'; Name = 'Databricks CLI' }
         @{ Id = 'Microsoft.AzureCLI';       Name = 'Azure CLI (az)' }
         @{ Id = 'Amazon.AWSCLI';            Name = 'AWS CLI (aws)' }
